@@ -109,11 +109,20 @@ export const getChangeColorClass = (changePercent?: number) => {
 };
 
 export const formatPrice = (price: number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-  }).format(price);
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+    }).format(price);
+};
+
+// Indices have no currency and forex pairs need more precision than stocks
+export const formatMarketValue = (symbol: string, value: number) => {
+    if (symbol.startsWith('^')) {
+        return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    if (symbol.endsWith('=X')) return value.toFixed(value < 20 ? 4 : 2);
+    return formatPrice(value);
 };
 
 export const formatDateToday = new Date().toLocaleDateString('en-US', {
