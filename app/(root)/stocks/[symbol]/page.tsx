@@ -10,7 +10,6 @@ import {
   COMPANY_FINANCIALS_WIDGET_CONFIG,
 } from "@/lib/constants";
 import { getQuote } from "@/lib/market-data";
-import { isSymbolInWatchlist } from "@/lib/actions/watchlist.actions";
 import { cn, formatPrice } from "@/lib/utils";
 
 // TradingView widgets need an exchange prefix for most listings (e.g. NASDAQ:MSFT)
@@ -36,7 +35,7 @@ const Stat = ({ label, value }: { label: string; value: string }) => (
 export default async function StockDetails({ params }: StockDetailsPageProps) {
   const { symbol: rawSymbol } = await params;
   const symbol = decodeURIComponent(rawSymbol);
-  const [quote, inWatchlist] = await Promise.all([getQuote(symbol), isSymbolInWatchlist(symbol)]);
+  const quote = await getQuote(symbol);
   const tvSymbol = toTradingViewSymbol(symbol, quote?.exchange);
   const scriptUrl = `https://s3.tradingview.com/external-embedding/embed-widget-`;
   const up = (quote?.changePercent ?? 0) >= 0;
@@ -67,7 +66,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
             </div>
           )}
           <div className="w-56 shrink-0">
-            <WatchlistButton symbol={symbol.toUpperCase()} company={quote?.name ?? symbol.toUpperCase()} isInWatchlist={inWatchlist} />
+            <WatchlistButton symbol={symbol.toUpperCase()} company={quote?.name ?? symbol.toUpperCase()} />
           </div>
         </div>
       </header>

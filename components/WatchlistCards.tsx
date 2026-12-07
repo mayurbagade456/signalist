@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { cn, formatPrice } from '@/lib/utils';
-import { Quote } from '@/lib/market-data';
+import type { Quote } from '@/lib/market-data';
 
 const PALETTE = ['#5862FF', '#0FEDBE', '#FF8243', '#D13BFF', '#FDD458', '#38BDF8'];
 
