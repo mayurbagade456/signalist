@@ -78,6 +78,7 @@ export async function getChartPayload(symbol: string, timeframe: Timeframe, limi
         timeframe,
         candles: candles.slice(start),
         state: result.state.slice(start),
+        adx: result.adx.slice(start),
         supertrend: result.supertrend.slice(start),
         pullEma: result.pullEma.slice(start),
         markers: result.markers.filter((m) => m.index >= start).map((m) => ({ ...m, index: m.index - start })),

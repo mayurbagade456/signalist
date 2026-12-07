@@ -36,6 +36,7 @@ export type ChartPayload = {
     timeframe: Timeframe;
     candles: Candle[];
     state: Side[];
+    adx: number[];
     supertrend: number[];
     pullEma: number[];
     markers: SignalMarker[];
