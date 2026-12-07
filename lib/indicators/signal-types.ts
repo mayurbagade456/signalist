@@ -1,26 +1,17 @@
-import type { Candle, DominanceResult, MarkerKind, Side, SignalMarker, Trade, TradeStats } from './types';
+import type { Candle, Side } from './types';
 import type { Timeframe } from './timeframes';
+import type { ChartTrade, PlanStats, PlanStatus, TradePlan } from './plan-types';
 
 export type TimeframeSignal = {
     timeframe: Timeframe;
-    bias: 'bullish' | 'bearish';
+    bias: 'bullish' | 'bearish'; // SuperTrend + ADX direction
     adx: number | null;
-    trending: boolean; // ADX at or above the script's threshold
+    trending: boolean; // ADX at or above the threshold
     lastClose: number;
     asOf: number; // time of the latest candle
-    lastMarker: { kind: MarkerKind; barsAgo: number } | null;
-    trade: {
-        side: 'long' | 'short';
-        isReversal: boolean;
-        entry: number;
-        sl: number;
-        tp: number;
-        beMoved: boolean;
-        barsOpen: number;
-    } | null;
-    target: number;
-    stats: TradeStats;
     bars: number;
+    plan: { status: PlanStatus; side: 'long' | 'short' | null; headline: string; unrealizedR: number | null };
+    stats: PlanStats; // plan engine replayed over the loaded history
 };
 
 export type Confluence = {
@@ -34,13 +25,14 @@ export type Confluence = {
 export type ChartPayload = {
     symbol: string;
     timeframe: Timeframe;
-    candles: Candle[];
+    candles: Candle[]; // the last one may still be forming
     state: Side[];
     adx: number[];
     supertrend: number[];
-    pullEma: number[];
-    markers: SignalMarker[];
-    trades: Trade[];
-    target: DominanceResult['target'];
+    emaFast: number[]; // 21-EMA (closed candles only)
+    emaTrend: number[]; // 200-EMA (closed candles only)
+    trades: ChartTrade[];
+    freshSignal: { index: number; side: Side } | null;
+    plan: TradePlan;
     signal: TimeframeSignal;
 };

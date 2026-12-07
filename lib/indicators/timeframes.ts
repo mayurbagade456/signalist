@@ -9,8 +9,8 @@ export const TIMEFRAMES: {
 }[] = [
     { value: '5m', label: '5m', interval: '5m', range: '1mo' },
     { value: '15m', label: '15m', interval: '15m', range: '1mo' },
-    { value: '1h', label: '1H', interval: '1h', range: '6mo' },
-    { value: '4h', label: '4H', interval: '1h', range: '6mo', aggregate: 4 },
+    { value: '1h', label: '1H', interval: '1h', range: '2y' },
+    { value: '4h', label: '4H', interval: '1h', range: '2y', aggregate: 4 },
     { value: '1d', label: '1D', interval: '1d', range: '2y' },
     { value: '1wk', label: '1W', interval: '1wk', range: '10y' },
 ];
