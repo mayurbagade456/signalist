@@ -16,7 +16,7 @@ const NavItems = ({initialStocks}: { initialStocks: StockWithWatchlistStatus[]})
     }
 
     return (
-        <ul className="flex flex-col sm:flex-row gap-1 p-1 font-medium sm:rounded-full sm:border sm:border-white/5 sm:bg-white/5">
+        <ul className="flex flex-row gap-1 rounded-full border border-white/5 bg-white/5 p-1 font-medium">
             {NAV_ITEMS.map(({ href, label }) => {
                 if(href === '/search') return (
                     <li key="search-trigger">
@@ -30,7 +30,7 @@ const NavItems = ({initialStocks}: { initialStocks: StockWithWatchlistStatus[]})
 
                 return <li key={href}>
                     <Link href={href} className={cn(
-                        'block rounded-full px-4 py-1.5 text-sm transition-colors hover:text-gray-100',
+                        'block rounded-full px-3 sm:px-4 py-1.5 text-sm transition-colors hover:text-gray-100',
                         isActive(href) ? 'bg-white/10 text-gray-100' : 'text-gray-500'
                     )}>
                         {label}

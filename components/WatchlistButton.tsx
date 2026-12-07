@@ -1,62 +1,44 @@
 "use client";
-import React, { useMemo, useState, useTransition } from "react";
+
 import { toast } from "sonner";
-import { addToWatchlist, removeFromWatchlist } from "@/lib/actions/watchlist.actions";
+import { useWatchlist } from "@/lib/use-watchlist";
 
-// Optimistically toggles a symbol in the signed-in user's watchlist.
-
+// Toggles a symbol in the visitor's watchlist (stored in this browser's localStorage).
 const WatchlistButton = ({
   symbol,
   company,
-  isInWatchlist,
-  showTrashIcon = false,
   type = "button",
   onWatchlistChange,
-}: WatchlistButtonProps) => {
-  const [added, setAdded] = useState<boolean>(!!isInWatchlist);
-  const [pending, startTransition] = useTransition();
-
-  const label = useMemo(() => {
-    if (type === "icon") return added ? "" : "";
-    return added ? "Remove from Watchlist" : "Add to Watchlist";
-  }, [added, type]);
+}: Pick<WatchlistButtonProps, "symbol" | "company" | "type" | "onWatchlistChange">) => {
+  const { has, add, remove } = useWatchlist();
+  const added = has(symbol);
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const next = !added;
-    setAdded(next);
 
-    startTransition(async () => {
-      const result = next ? await addToWatchlist(symbol, company) : await removeFromWatchlist(symbol);
-
-      if (!result.success) {
-        setAdded(!next);
-        toast.error(result.error ?? "Something went wrong");
-        return;
-      }
-
-      toast.success(next ? `${symbol} added to your watchlist` : `${symbol} removed from your watchlist`);
-      onWatchlistChange?.(symbol, next);
-    });
+    if (added) {
+      remove(symbol);
+      toast.success(`${symbol} removed from your watchlist`);
+    } else {
+      add(symbol, company);
+      toast.success(`${symbol} added to your watchlist`);
+    }
+    onWatchlistChange?.(symbol, !added);
   };
+
+  const label = `${added ? "Remove" : "Add"} ${symbol} ${added ? "from" : "to"} watchlist`;
 
   if (type === "icon") {
     return (
-      <button
-        title={added ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`}
-        aria-label={added ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`}
-        className={`watchlist-icon-btn ${added ? "watchlist-icon-added" : ""}`}
-        onClick={handleClick}
-        disabled={pending}
-      >
+      <button title={label} aria-label={label} className="watchlist-icon-btn" onClick={handleClick}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill={added ? "#FACC15" : "none"}
           stroke="#FACC15"
           strokeWidth="1.5"
-          className="watchlist-star"
+          className="h-6 w-6"
         >
           <path
             strokeLinecap="round"
@@ -69,20 +51,8 @@ const WatchlistButton = ({
   }
 
   return (
-    <button className={`watchlist-btn ${added ? "watchlist-remove" : ""}`} onClick={handleClick} disabled={pending}>
-      {showTrashIcon && added ? (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth={1.5}
-          stroke="currentColor"
-          className="w-5 h-5 mr-2"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M6 7h12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-7 4v6m4-6v6m4-6v6" />
-        </svg>
-      ) : null}
-      <span>{label}</span>
+    <button className={`watchlist-btn ${added ? "watchlist-remove" : ""}`} onClick={handleClick}>
+      {added ? "Remove from Watchlist" : "Add to Watchlist"}
     </button>
   );
 };
