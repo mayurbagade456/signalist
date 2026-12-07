@@ -107,40 +107,24 @@ npm install
 
 **Set Up Environment Variables**
 
-Create a new file named `.env` in the root of your project and add the following content:
-
-```env
-NODE_ENV='development'
-NEXT_PUBLIC_BASE_URL=http://localhost:3000
-
-# FINNHUB
-NEXT_PUBLIC_NEXT_PUBLIC_FINNHUB_API_KEY=
-FINNHUB_BASE_URL=https://finnhub.io/api/v1
-
-# MONGODB
-MONGODB_URI=
-
-# BETTER AUTH
-BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=http://localhost:3000
-
-# GEMINI
-GEMINI_API_KEY=
-
-#NODEMAILER
-NODEMAILER_EMAIL=
-NODEMAILER_PASSWORD=
+```bash
+cp .env.example .env   # PowerShell: Copy-Item .env.example .env
 ```
 
-Replace the placeholder values with your real credentials. You can get these by signing up at: [**MongoDB**](https://www.mongodb.com/products/platform/atlas-database), [**Gemini**](https://aistudio.google.com/prompts/new_chat?utm_source=chatgpt.com), [**Inngest**](https://jsm.dev/stocks-inggest), [**Finnhub**](https://finnhub.io).
+Only `MONGODB_URI`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are required (a local MongoDB such as `mongodb://127.0.0.1:27017/signalist` works). Everything else is optional:
+
+- **Market data** (quotes, charts, search, news) works out of the box through Yahoo Finance's public endpoints. Add a [**Finnhub**](https://finnhub.io) key to use Finnhub for search and news instead.
+- **Welcome emails and daily news digests** need [**Gemini**](https://aistudio.google.com/prompts/new_chat), Gmail credentials for Nodemailer and the [**Inngest**](https://jsm.dev/stocks-inggest) dev server.
+
+Check the database connection with `npm run test:db`.
 
 **Running the Project**
 
 ```bash
 npm run dev
-npx inngest-cli@latest dev
+npx inngest-cli@latest dev   # optional, only for emails / background jobs
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the project.
+Open [http://localhost:3000](http://localhost:3000), create an account, and the dashboard, watchlist and stock pages are ready to use.
 
 

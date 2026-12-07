@@ -34,8 +34,33 @@ export type Quote = {
 
 export type ChartPoint = { t: number; c: number };
 
+type YahooMeta = {
+    symbol?: string;
+    longName?: string;
+    shortName?: string;
+    regularMarketPrice?: number;
+    chartPreviousClose?: number;
+    previousClose?: number;
+    regularMarketDayHigh?: number;
+    regularMarketDayLow?: number;
+    regularMarketVolume?: number;
+    fullExchangeName?: string;
+    currency?: string;
+};
+
+type YahooSearchQuote = { symbol?: string; quoteType?: string; longname?: string; shortname?: string; exchDisp?: string; exchange?: string; typeDisp?: string };
+
+type YahooNewsItem = {
+    title: string;
+    publisher?: string;
+    link: string;
+    providerPublishTime: number;
+    relatedTickers?: string[];
+    thumbnail?: { resolutions?: { url: string; tag?: string }[] };
+};
+
 type YahooChartResult = {
-    meta: Record<string, any>;
+    meta: YahooMeta;
     timestamp?: number[];
     indicators: { quote: { close: (number | null)[] }[] };
 };
@@ -54,7 +79,7 @@ async function fetchChart(symbol: string, range: ChartRange, revalidate: number)
     }
 }
 
-function toQuote(symbol: string, meta: Record<string, any>): Quote | null {
+function toQuote(symbol: string, meta: YahooMeta): Quote | null {
     const price = meta.regularMarketPrice;
     const previousClose = meta.chartPreviousClose ?? meta.previousClose;
     if (typeof price !== 'number' || typeof previousClose !== 'number') return null;
@@ -111,8 +136,8 @@ export async function searchYahooSymbols(query: string): Promise<Stock[]> {
         const json = await res.json();
 
         return (json.quotes ?? [])
-            .filter((q: any) => q.symbol && (q.quoteType === 'EQUITY' || q.quoteType === 'ETF' || q.quoteType === 'INDEX'))
-            .map((q: any) => ({
+            .filter((q: YahooSearchQuote) => q.symbol && (q.quoteType === 'EQUITY' || q.quoteType === 'ETF' || q.quoteType === 'INDEX'))
+            .map((q: YahooSearchQuote) => ({
                 symbol: String(q.symbol).toUpperCase(),
                 name: q.longname || q.shortname || q.symbol,
                 exchange: q.exchDisp || q.exchange || 'US',
@@ -124,7 +149,7 @@ export async function searchYahooSymbols(query: string): Promise<Stock[]> {
     }
 }
 
-const mapNews = (news: any[]): MarketNewsArticle[] =>
+const mapNews = (news: YahooNewsItem[]): MarketNewsArticle[] =>
     news.map((n, i) => ({
         id: i,
         headline: n.title,
@@ -134,7 +159,7 @@ const mapNews = (news: any[]): MarketNewsArticle[] =>
         datetime: n.providerPublishTime,
         category: 'general',
         related: (n.relatedTickers ?? []).slice(0, 3).join(','),
-        image: n.thumbnail?.resolutions?.find((r: any) => r.tag !== 'original')?.url ?? n.thumbnail?.resolutions?.[0]?.url ?? '',
+        image: n.thumbnail?.resolutions?.find((r) => r.tag !== 'original')?.url ?? n.thumbnail?.resolutions?.[0]?.url ?? '',
     }));
 
 async function fetchNews(query: string, count: number): Promise<MarketNewsArticle[]> {
