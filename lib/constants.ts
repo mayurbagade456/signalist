@@ -337,3 +337,40 @@ export const WATCHLIST_TABLE_HEADER = [
     'Alert',
     'Action',
 ];
+
+export const MARKET_SUMMARY_GROUPS = [
+    {
+        label: 'Indices',
+        items: [
+            { symbol: '^GSPC', name: 'S&P 500', tag: '500' },
+            { symbol: '^IXIC', name: 'Nasdaq', tag: 'COMP' },
+            { symbol: '^DJI', name: 'Dow 30', tag: '30' },
+        ],
+    },
+    {
+        label: 'Crypto',
+        items: [
+            { symbol: 'BTC-USD', name: 'Bitcoin', tag: 'BTC' },
+            { symbol: 'ETH-USD', name: 'Ethereum', tag: 'ETH' },
+            { symbol: 'SOL-USD', name: 'Solana', tag: 'SOL' },
+        ],
+    },
+    {
+        label: 'Forex',
+        items: [
+            { symbol: 'EURUSD=X', name: 'EUR / USD', tag: 'EUR' },
+            { symbol: 'GBPUSD=X', name: 'GBP / USD', tag: 'GBP' },
+            { symbol: 'JPY=X', name: 'USD / JPY', tag: 'JPY' },
+        ],
+    },
+    {
+        label: 'Commodities',
+        items: [
+            { symbol: 'GC=F', name: 'Gold', tag: 'XAU' },
+            { symbol: 'CL=F', name: 'Crude Oil', tag: 'WTI' },
+            { symbol: 'SI=F', name: 'Silver', tag: 'XAG' },
+        ],
+    },
+] as const;
+
+export const TOP_STOCK_SYMBOLS = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'TSLA', 'META', 'NVDA', 'NFLX', 'ORCL', 'CRM'];

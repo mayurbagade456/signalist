@@ -34,7 +34,7 @@ export async function getNews(symbols?: string[]): Promise<MarketNewsArticle[]> 
         const merged = [...unique.values()].sort((a, b) => b.datetime - a.datetime);
         if (merged.length > 0) return merged.slice(0, 6);
       }
-      return (await getYahooNews('stock market')).slice(0, 6);
+      return (await getYahooNews()).slice(0, 6);
     }
     const cleanSymbols = (symbols || [])
       .map((s) => s?.trim().toUpperCase())
