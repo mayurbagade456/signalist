@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Info } from 'lucide-react';
+import PositionSizer from '@/components/PositionSizer';
 import SignalChart from '@/components/SignalChart';
 import { TIMEFRAMES, type Timeframe } from '@/lib/indicators/timeframes';
 import type { ChartPayload, Confluence, TimeframeSignal } from '@/lib/indicators/signal-types';
@@ -185,6 +186,15 @@ const SignalsPanel = ({ symbol }: { symbol: string }) => {
                     </Tile>
                     <Tile label="Avg per trade">{selected.stats.avgR === null ? '—' : `${selected.stats.avgR.toFixed(2)} R`}</Tile>
                 </div>
+            )}
+
+            {selected && (
+                <PositionSizer
+                    key={`${symbol}-${timeframe}-${selected.trade && !selected.trade.beMoved ? selected.trade.entry : 'none'}`}
+                    entry={selected.trade && !selected.trade.beMoved ? selected.trade.entry : selected.lastClose}
+                    stop={selected.trade && !selected.trade.beMoved ? selected.trade.sl : selected.lastClose * (selected.bias === 'bullish' ? 0.97 : 1.03)}
+                    target={selected.trade && !selected.trade.beMoved ? selected.trade.tp : undefined}
+                />
             )}
 
             <div className="flex gap-2 rounded-xl bg-white/[0.03] p-3 text-xs leading-relaxed text-gray-500">

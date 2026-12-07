@@ -19,6 +19,8 @@
 - **Signal Engine** – buy/sell bias on 5m, 15m, 1H, 4H, 1D and 1W with an overall confluence label, plus entry, stop and
   target for the current setup and a backtest of the rules on the loaded history.
 - **Watchlist** – star stocks to follow them. The list lives in your browser (`localStorage`), so there are no accounts.
+- **Price alerts** - set a target on any instrument; it is checked every minute while Signalist is open and shows a toast and an optional browser notification (stored in your browser).
+- **Position size and risk** - turns an entry and stop into a position size that risks a fixed share of your account, with costs and warnings.
 
 No sign-up, database or API key is needed: market data comes from Yahoo Finance's public endpoints. Add a
 [Finnhub](https://finnhub.io) key if you prefer Finnhub for search and news.
