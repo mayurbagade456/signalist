@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { CommandDialog, CommandEmpty, CommandInput, CommandList } from "@/components/ui/command"
 import {Button} from "@/components/ui/button";
-import {Loader2,  TrendingUp} from "lucide-react";
+import {Loader2, Search, TrendingUp} from "lucide-react";
 import Link from "next/link";
 import {searchStocks} from "@/lib/actions/finnhub.actions";
 import {useDebounce} from "@/hooks/useDebounce";
@@ -57,9 +57,11 @@ export default function SearchCommand({ renderAs = 'button', label = 'Add stock'
   return (
     <>
       {renderAs === 'text' ? (
-          <span onClick={() => setOpen(true)} className="search-text">
+          <button type="button" onClick={() => setOpen(true)} className="search-text flex items-center gap-2 rounded-full px-4 py-1.5 text-sm text-gray-500 hover:text-gray-100">
+            <Search className="h-3.5 w-3.5" />
             {label}
-          </span>
+            <kbd className="hidden rounded border border-white/10 px-1.5 text-[10px] text-gray-500 lg:inline">Ctrl K</kbd>
+          </button>
       ): (
           <Button onClick={() => setOpen(true)} className="search-btn">
             {label}
