@@ -16,7 +16,7 @@ const NavItems = ({initialStocks}: { initialStocks: StockWithWatchlistStatus[]})
     }
 
     return (
-        <ul className="flex flex-row gap-1 rounded-full border border-white/5 bg-white/5 p-1 font-medium">
+        <ul className="flex w-max flex-row gap-1 rounded-full border border-white/5 bg-white/5 p-1 font-medium">
             {NAV_ITEMS.map(({ href, label }) => {
                 if(href === '/search') return (
                     <li key="search-trigger">
