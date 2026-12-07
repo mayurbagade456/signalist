@@ -1,3 +1,6 @@
+import type { Candle } from './indicators/types';
+import { TIMEFRAMES, type Timeframe } from './indicators/timeframes';
+
 // Key-less market data helpers backed by Yahoo Finance's public endpoints.
 // They power the dashboard, watchlist and search when no Finnhub key is configured.
 
@@ -46,6 +49,7 @@ type YahooMeta = {
     regularMarketVolume?: number;
     fullExchangeName?: string;
     currency?: string;
+    gmtoffset?: number;
 };
 
 type YahooSearchQuote = { symbol?: string; quoteType?: string; longname?: string; shortname?: string; exchDisp?: string; exchange?: string; typeDisp?: string };
@@ -62,11 +66,23 @@ type YahooNewsItem = {
 type YahooChartResult = {
     meta: YahooMeta;
     timestamp?: number[];
-    indicators: { quote: { close: (number | null)[] }[] };
+    indicators: {
+        quote: {
+            open?: (number | null)[];
+            high?: (number | null)[];
+            low?: (number | null)[];
+            close: (number | null)[];
+            volume?: (number | null)[];
+        }[];
+    };
 };
 
-async function fetchChart(symbol: string, range: ChartRange, revalidate: number): Promise<YahooChartResult | null> {
-    const url = `${CHART_URL}/${encodeURIComponent(symbol)}?range=${range}&interval=${RANGE_INTERVAL[range]}`;
+async function fetchChart(symbol: string, range: ChartRange, revalidate: number) {
+    return fetchYahoo(symbol, range, RANGE_INTERVAL[range], revalidate);
+}
+
+async function fetchYahoo(symbol: string, range: string, interval: string, revalidate: number): Promise<YahooChartResult | null> {
+    const url = `${CHART_URL}/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
 
     try {
         const res = await fetch(url, { headers: HEADERS, next: { revalidate } });
@@ -124,6 +140,58 @@ export async function getChartSeries(symbol: string, range: ChartRange = '1d') {
 
     const quote = toQuote(symbol, result.meta);
     return { points, previousClose: quote?.previousClose ?? points[0]?.c ?? 0, quote };
+}
+
+type RawOhlc = NonNullable<YahooChartResult['indicators']['quote'][number]>;
+
+// Joins consecutive candles within one exchange-local day, `size` at a time (Yahoo has no 4h interval)
+function aggregateCandles(candles: Candle[], size: number, gmtOffset: number): Candle[] {
+    const out: Candle[] = [];
+    let day = NaN;
+    let inDay = 0;
+
+    for (const bar of candles) {
+        const barDay = Math.floor((bar.t + gmtOffset) / 86400);
+        if (barDay !== day) {
+            day = barDay;
+            inDay = 0;
+        }
+
+        const last = out[out.length - 1];
+        if (inDay % size === 0 || !last) {
+            out.push({ ...bar });
+        } else {
+            last.h = Math.max(last.h, bar.h);
+            last.l = Math.min(last.l, bar.l);
+            last.c = bar.c;
+            last.v += bar.v;
+        }
+        inDay++;
+    }
+
+    return out;
+}
+
+export async function getCandles(symbol: string, timeframe: Timeframe): Promise<Candle[] | null> {
+    const tf = TIMEFRAMES.find((t) => t.value === timeframe);
+    if (!tf) return null;
+
+    const result = await fetchYahoo(symbol, tf.range, tf.interval, tf.interval.endsWith('m') ? 120 : 600);
+    const q: RawOhlc | undefined = result?.indicators.quote[0];
+    if (!result?.timestamp || !q) return null;
+
+    const candles: Candle[] = [];
+    result.timestamp.forEach((t, i) => {
+        const o = q.open?.[i];
+        const h = q.high?.[i];
+        const l = q.low?.[i];
+        const c = q.close[i];
+        if (typeof o === 'number' && typeof h === 'number' && typeof l === 'number' && typeof c === 'number') {
+            candles.push({ t, o, h, l, c, v: q.volume?.[i] ?? 0 });
+        }
+    });
+
+    return tf.aggregate ? aggregateCandles(candles, tf.aggregate, result.meta.gmtoffset ?? 0) : candles;
 }
 
 export async function searchYahooSymbols(query: string): Promise<Stock[]> {
