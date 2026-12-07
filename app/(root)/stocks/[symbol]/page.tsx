@@ -6,7 +6,6 @@ import SignalsPanel from "@/components/SignalsPanel";
 import { SymbolBadge } from "@/components/WatchlistCards";
 import {
   CANDLE_CHART_WIDGET_CONFIG,
-  BASELINE_WIDGET_CONFIG,
   TECHNICAL_ANALYSIS_WIDGET_CONFIG,
   COMPANY_PROFILE_WIDGET_CONFIG,
   COMPANY_FINANCIALS_WIDGET_CONFIG,
@@ -73,19 +72,11 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
           </div>
 
           <TradingViewWidget
-            title="Advanced chart"
+            title="Advanced chart with drawing tools"
             scriptUrl={`${scriptUrl}advanced-chart.js`}
             config={CANDLE_CHART_WIDGET_CONFIG(tvSymbol)}
             className="custom-chart"
-            height={600}
-          />
-
-          <TradingViewWidget
-            title="Baseline view"
-            scriptUrl={`${scriptUrl}advanced-chart.js`}
-            config={BASELINE_WIDGET_CONFIG(tvSymbol)}
-            className="custom-chart"
-            height={600}
+            height={700}
           />
         </div>
 
