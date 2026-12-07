@@ -124,7 +124,20 @@ export async function searchYahooSymbols(query: string): Promise<Stock[]> {
     }
 }
 
-export async function getYahooNews(query = 'stock market', count = 12): Promise<MarketNewsArticle[]> {
+const mapNews = (news: any[]): MarketNewsArticle[] =>
+    news.map((n, i) => ({
+        id: i,
+        headline: n.title,
+        summary: '',
+        source: n.publisher || 'Yahoo Finance',
+        url: n.link,
+        datetime: n.providerPublishTime,
+        category: 'general',
+        related: (n.relatedTickers ?? []).slice(0, 3).join(','),
+        image: n.thumbnail?.resolutions?.find((r: any) => r.tag !== 'original')?.url ?? n.thumbnail?.resolutions?.[0]?.url ?? '',
+    }));
+
+async function fetchNews(query: string, count: number): Promise<MarketNewsArticle[]> {
     try {
         const res = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(query)}&quotesCount=0&newsCount=${count}`, {
             headers: HEADERS,
@@ -132,20 +145,18 @@ export async function getYahooNews(query = 'stock market', count = 12): Promise<
         });
         if (!res.ok) return [];
         const json = await res.json();
-
-        return (json.news ?? []).map((n: any, i: number): MarketNewsArticle => ({
-            id: i,
-            headline: n.title,
-            summary: '',
-            source: n.publisher || 'Yahoo Finance',
-            url: n.link,
-            datetime: n.providerPublishTime,
-            category: 'general',
-            related: (n.relatedTickers ?? []).slice(0, 3).join(','),
-            image: n.thumbnail?.resolutions?.find((r: any) => r.tag !== 'original')?.url ?? n.thumbnail?.resolutions?.[0]?.url ?? '',
-        }));
+        return mapNews(json.news ?? []);
     } catch (err) {
         console.error('Yahoo news failed:', err);
         return [];
     }
+}
+
+export async function getYahooNews(query?: string, count = 12): Promise<MarketNewsArticle[]> {
+    if (query) return fetchNews(query, count);
+
+    // General market news: merge a few topical queries so the newest stories surface first
+    const batches = await Promise.all(['Wall Street stocks', 'S&P 500 Nasdaq', 'Federal Reserve markets'].map((q) => fetchNews(q, 10)));
+    const unique = new Map(batches.flat().map((a) => [a.url, a]));
+    return [...unique.values()].sort((a, b) => b.datetime - a.datetime).slice(0, count);
 }
