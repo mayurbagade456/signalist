@@ -172,11 +172,11 @@ function aggregateCandles(candles: Candle[], size: number, gmtOffset: number): C
     return out;
 }
 
-export async function getCandles(symbol: string, timeframe: Timeframe): Promise<Candle[] | null> {
+export async function getCandles(symbol: string, timeframe: Timeframe, rangeOverride?: string): Promise<Candle[] | null> {
     const tf = TIMEFRAMES.find((t) => t.value === timeframe);
     if (!tf) return null;
 
-    const result = await fetchYahoo(symbol, tf.range, tf.interval, tf.interval.endsWith('m') ? 120 : 600);
+    const result = await fetchYahoo(symbol, rangeOverride ?? tf.range, tf.interval, tf.interval.endsWith('m') ? 120 : 600);
     const q: RawOhlc | undefined = result?.indicators.quote[0];
     if (!result?.timestamp || !q) return null;
 

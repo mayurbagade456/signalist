@@ -41,7 +41,9 @@ export type DomEvent = { index: number; side: Side };
 // entry = DOM close, SL = DOM low/high, TP = one DOM length beyond the opposite extreme,
 // stop moves to entry once price closes beFrac * DOM length in profit, and a first stop-out
 // reverses once (1:1) before standing by until the next DOM candle.
-export function simulateTrades(candles: Candle[], doms: DomEvent[], beFrac: number): Trade[] {
+// fillAtClose = false books exits at the plan levels (as the script draws them); true books them at the
+// bar close that triggered them, which is what a close-only rule can actually achieve.
+export function simulateTrades(candles: Candle[], doms: DomEvent[], beFrac: number, fillAtClose = false): Trade[] {
     const domAt = new Map(doms.map((d) => [d.index, d.side]));
     const trades: Trade[] = [];
 
@@ -92,19 +94,19 @@ export function simulateTrades(candles: Candle[], doms: DomEvent[], beFrac: numb
         const risk = Math.abs(trade.entry - trade.initialSl) || 1;
 
         if (side === 1 ? bar.c >= trade.tp : bar.c <= trade.tp) {
-            close(trade, i, 'tp', Math.abs(trade.tp - trade.entry) / risk);
+            close(trade, i, 'tp', fillAtClose ? (side * (bar.c - trade.entry)) / risk : Math.abs(trade.tp - trade.entry) / risk);
             cur = null;
             return;
         }
 
         if (side === 1 ? bar.c <= trade.sl : bar.c >= trade.sl) {
             if (trade.beMoved) {
-                close(trade, i, 'be', 0);
+                close(trade, i, 'be', fillAtClose ? (side * (bar.c - trade.entry)) / risk : 0);
                 cur = null;
             } else if (!trade.isReversal) {
-                close(trade, i, 'reversed', -1);
+                close(trade, i, 'reversed', fillAtClose ? (side * (bar.c - trade.entry)) / risk : -1);
 
-                const entry = trade.sl;
+                const entry = fillAtClose ? bar.c : trade.sl;
                 const sl = trade.entry;
                 const r2 = Math.abs(entry - sl);
                 const reverse: Trade = {
@@ -124,7 +126,7 @@ export function simulateTrades(candles: Candle[], doms: DomEvent[], beFrac: numb
                 trades.push(reverse);
                 cur = reverse;
             } else {
-                close(trade, i, 'sl', -1);
+                close(trade, i, 'sl', fillAtClose ? (side * (bar.c - trade.entry)) / risk : -1);
                 cur = null;
                 standby = true;
             }
