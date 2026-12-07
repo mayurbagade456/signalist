@@ -4,7 +4,7 @@ import { analyzeAllTimeframes, confluence, getChartPayload } from '@/lib/signals
 
 const SYMBOL_PATTERN = /^[A-Za-z0-9.^=\-]{1,15}$/;
 
-// GET /api/signals?symbol=AAPL            -> bias per timeframe + confluence
+// GET /api/signals?symbol=AAPL            -> bias, trade plan and confluence per timeframe
 // GET /api/signals?symbol=AAPL&tf=1h      -> candles, markers and trades for one timeframe
 export async function GET(request: NextRequest) {
     const symbol = request.nextUrl.searchParams.get('symbol');
@@ -22,8 +22,8 @@ export async function GET(request: NextRequest) {
         return NextResponse.json(payload);
     }
 
-    const signals = await analyzeAllTimeframes(symbol);
+    const { signals, plans } = await analyzeAllTimeframes(symbol);
     if (signals.length === 0) return NextResponse.json({ error: 'No data available' }, { status: 404 });
 
-    return NextResponse.json({ symbol, signals, confluence: confluence(signals) });
+    return NextResponse.json({ symbol, signals, plans, confluence: confluence(signals) });
 }
