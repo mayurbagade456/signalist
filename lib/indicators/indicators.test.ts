@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { crossover, dmi, ema, rma, sma, supertrend, trueRange } from './ta';
 import { computeDominanceMapper, simulateTrades, summarizeTrades } from './dominance-mapper';
+import { simulateRR } from './flow-engine';
 import type { Candle } from './types';
 
 const bar = (o: number, h: number, l: number, c: number, t = 0): Candle => ({ t, o, h, l, c, v: 1000 });
@@ -161,5 +162,36 @@ describe('computeDominanceMapper', () => {
     it('projects the target on the side of the current bias', () => {
         const { target } = result;
         expect(target.now).toBe(result.state.at(-1) === 1 ? target.upper : target.lower);
+    });
+});
+
+describe('flow engine trade simulator', () => {
+    const opts = { rrRatio: 2, useBe: true, beRMult: 0.8 };
+    // Entry 110, stop 100 (the DOM low), risk 10, target 130, break-even trigger 118
+    const dom = bar(100, 110, 100, 110);
+    const doms = [{ index: 0, side: 1 as const }];
+
+    it('stops out on the entry bar when it manages that bar, as the Pine script does', () => {
+        const trades = simulateRR([dom, bar(110, 140, 109, 135)], doms, { ...opts, manageOnEntryBar: true });
+
+        expect(trades[0]).toMatchObject({ outcome: 'sl', r: -1, closeIndex: 0 });
+    });
+
+    it('takes the target at rrRatio times the risk when managed from the next bar', () => {
+        const trades = simulateRR([dom, bar(111, 131, 111, 130)], doms, { ...opts, manageOnEntryBar: false });
+
+        expect(trades[0]).toMatchObject({ outcome: 'tp', r: 2, closeIndex: 1 });
+    });
+
+    it('moves to break-even on a wick and exits flat', () => {
+        const trades = simulateRR([dom, bar(110, 119, 109, 112), bar(112, 113, 108, 109)], doms, { ...opts, manageOnEntryBar: false });
+
+        expect(trades[0]).toMatchObject({ outcome: 'be', r: 0 });
+    });
+
+    it('checks the stop before the target when one bar touches both', () => {
+        const trades = simulateRR([dom, bar(110, 135, 95, 120)], doms, { ...opts, useBe: false, manageOnEntryBar: false });
+
+        expect(trades[0]).toMatchObject({ outcome: 'sl', r: -1 });
     });
 });
