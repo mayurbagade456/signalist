@@ -76,3 +76,38 @@ Economic-event blackouts cannot be back-tested (no free historical calendar), so
 
 Expect roughly +0.1 to +0.2 R per trade, about 43 % winners, with long losing streaks. That is not a high-accuracy system.
 
+## Round 3: support and resistance (commodities first)
+
+Reproduce with `npx vite-node scripts/support-resistance-research.ts`. Levels are confirmed swing pivots (5 candles each
+side, last 120 candles, used only once confirmed), so there is no lookahead. Eight commodities (gold, silver, platinum,
+copper, crude, gas, corn, soybeans) plus 14 other instruments for context; older 60 % of each history vs newer 40 %;
+3 bps per side; 2R target unless the variant changes it. "Newer" average R after costs:
+
+| Variant | 4H commodities | 4H all | 1H commodities | 1H all | 1D commodities |
+| --- | --- | --- | --- | --- | --- |
+| Random with trend (null) | +0.150 | -0.064 | +0.048 | -0.074 | +0.280 |
+| A. Plan engine (baseline) | +0.019 | +0.165 | -0.016 | -0.131 | +0.002 |
+| B. Skip when a level blocks 2R | +0.032 | +0.209 | -0.081 | -0.122 | +0.075 |
+| C. Take profit just before the level | +0.101 | +0.233 | -0.018 | -0.123 | +0.079 |
+| D. Stop behind the level | -0.067 | +0.072 | -0.011 | -0.137 | +0.190 |
+| E. Enter only near a level | +0.287 (n=16) | +0.279 (n=25) | +0.352 (n=47) | -0.064 | n=4 |
+| F. Avoid round numbers ahead | -0.083 (n=14) | +0.110 | -0.153 | -0.260 | n=5 |
+| G. Bounce off support (standalone) | +0.127 | +0.015 | -0.012 | -0.148 | -0.068 |
+| H. Break of a level (standalone) | -0.037 | -0.051 | -0.111 | -0.154 | +0.045 |
+
+Findings:
+
+- **Nothing improved results reliably.** Almost every |t| is below 2, sample sizes on commodities are tens of trades, and
+  the ranking of variants flips between 4H, 1H and daily.
+- Variants B and its control (trade only when a level *does* block 2R) both look fine on 4H, which is what noise looks
+  like. The "obvious" filter did not beat its opposite.
+- The only mild, consistent-looking idea is **C (target just before the nearest level)**: +0.07R over the baseline on 4H
+  across all instruments (t 2.1 on 156 trades) but no change on 1H or daily. Worth watching, not worth shipping.
+- Entering near a level (E) has the best raw averages but only 13 to 47 trades.
+- The baseline itself decays on commodities (4H: +0.16R older, +0.02R newer), and random entries with the trend scored
+  +0.15R there in the newer period: the recent strong gold/silver trend lifts everything. Results on a handful of
+  commodities mostly reflect that period, not the rule.
+- Round numbers did not help (F is negative on 1H and 4H commodities).
+
+Conclusion: support and resistance stays as a stop placement idea and as the existing CAUTION warning. No new rule was
+added to the site.
