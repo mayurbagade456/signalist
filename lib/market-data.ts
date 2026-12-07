@@ -194,6 +194,8 @@ export async function getCandles(symbol: string, timeframe: Timeframe): Promise<
     return tf.aggregate ? aggregateCandles(candles, tf.aggregate, result.meta.gmtoffset ?? 0) : candles;
 }
 
+const SEARCHABLE_TYPES = new Set(['EQUITY', 'ETF', 'INDEX', 'CURRENCY', 'CRYPTOCURRENCY', 'FUTURE', 'MUTUALFUND']);
+
 export async function searchYahooSymbols(query: string): Promise<Stock[]> {
     try {
         const res = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(query)}&quotesCount=15&newsCount=0`, {
@@ -204,7 +206,7 @@ export async function searchYahooSymbols(query: string): Promise<Stock[]> {
         const json = await res.json();
 
         return (json.quotes ?? [])
-            .filter((q: YahooSearchQuote) => q.symbol && (q.quoteType === 'EQUITY' || q.quoteType === 'ETF' || q.quoteType === 'INDEX'))
+            .filter((q: YahooSearchQuote) => q.symbol && SEARCHABLE_TYPES.has(String(q.quoteType)))
             .map((q: YahooSearchQuote) => ({
                 symbol: String(q.symbol).toUpperCase(),
                 name: q.longname || q.shortname || q.symbol,
