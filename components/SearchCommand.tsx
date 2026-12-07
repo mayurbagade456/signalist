@@ -88,7 +88,7 @@ export default function SearchCommand({ renderAs = 'button', label = 'Add stock'
               {displayStocks?.map((stock, i) => (
                   <li key={stock.symbol} className="search-item">
                     <Link
-                        href={`/stocks/${stock.symbol}`}
+                        href={`/stocks/${encodeURIComponent(stock.symbol)}`}
                         onClick={handleSelectStock}
                         className="search-item-link"
                     >

@@ -4,6 +4,7 @@ import { getDateRange, validateArticle, formatArticle } from '@/lib/utils';
 import { POPULAR_STOCK_SYMBOLS } from '@/lib/constants';
 import { cache } from 'react';
 import { getQuotes, getYahooNews, searchYahooSymbols } from '@/lib/market-data';
+import { featuredInstruments, searchInstruments } from '@/lib/instruments';
 
 const FINNHUB_BASE_URL = 'https://finnhub.io/api/v1';
 const NEXT_PUBLIC_FINNHUB_API_KEY = process.env.NEXT_PUBLIC_FINNHUB_API_KEY ?? '';
@@ -105,7 +106,7 @@ export async function getNews(symbols?: string[]): Promise<MarketNewsArticle[]> 
   }
 }
 
-export const searchStocks = cache(async (query?: string): Promise<StockWithWatchlistStatus[]> => {
+const searchEquities = cache(async (query?: string): Promise<StockWithWatchlistStatus[]> => {
   try {
     const token = process.env.FINNHUB_API_KEY ?? NEXT_PUBLIC_FINNHUB_API_KEY;
     const trimmed = typeof query === 'string' ? query.trim() : '';
@@ -190,3 +191,17 @@ export const searchStocks = cache(async (query?: string): Promise<StockWithWatch
   }
 });
 
+// Stocks plus commodities, forex and crypto (gold, EUR/USD, bitcoin, ...)
+export const searchStocks = cache(async (query?: string): Promise<StockWithWatchlistStatus[]> => {
+  const trimmed = typeof query === 'string' ? query.trim() : '';
+  const [equities, extra] = await Promise.all([
+    searchEquities(trimmed),
+    Promise.resolve(trimmed ? searchInstruments(trimmed) : featuredInstruments()),
+  ]);
+
+  const instruments = extra.map((s) => ({ ...s, isInWatchlist: false }));
+  const merged = trimmed ? [...instruments, ...equities] : [...equities.slice(0, 6), ...instruments];
+  const seen = new Set<string>();
+
+  return merged.filter((s) => !seen.has(s.symbol) && seen.add(s.symbol)).slice(0, 15);
+});

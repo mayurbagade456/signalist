@@ -157,6 +157,9 @@ export const MARKET_SUMMARY_GROUPS = [
             { symbol: '^GSPC', name: 'S&P 500', tag: '500' },
             { symbol: '^IXIC', name: 'Nasdaq', tag: 'COMP' },
             { symbol: '^DJI', name: 'Dow 30', tag: '30' },
+            { symbol: '^RUT', name: 'Russell 2000', tag: 'RUT' },
+            { symbol: '^VIX', name: 'VIX', tag: 'VIX' },
+            { symbol: '^NSEI', name: 'Nifty 50', tag: 'IN' },
         ],
     },
     {
@@ -165,6 +168,9 @@ export const MARKET_SUMMARY_GROUPS = [
             { symbol: 'BTC-USD', name: 'Bitcoin', tag: 'BTC' },
             { symbol: 'ETH-USD', name: 'Ethereum', tag: 'ETH' },
             { symbol: 'SOL-USD', name: 'Solana', tag: 'SOL' },
+            { symbol: 'XRP-USD', name: 'XRP', tag: 'XRP' },
+            { symbol: 'BNB-USD', name: 'BNB', tag: 'BNB' },
+            { symbol: 'DOGE-USD', name: 'Dogecoin', tag: 'DOGE' },
         ],
     },
     {
@@ -173,14 +179,20 @@ export const MARKET_SUMMARY_GROUPS = [
             { symbol: 'EURUSD=X', name: 'EUR / USD', tag: 'EUR' },
             { symbol: 'GBPUSD=X', name: 'GBP / USD', tag: 'GBP' },
             { symbol: 'JPY=X', name: 'USD / JPY', tag: 'JPY' },
+            { symbol: 'INR=X', name: 'USD / INR', tag: 'INR' },
+            { symbol: 'AUDUSD=X', name: 'AUD / USD', tag: 'AUD' },
+            { symbol: 'USDCAD=X', name: 'USD / CAD', tag: 'CAD' },
         ],
     },
     {
         label: 'Commodities',
         items: [
-            { symbol: 'GC=F', name: 'Gold', tag: 'XAU' },
+            { symbol: 'GC=F', name: 'Gold (XAU/USD)', tag: 'XAU' },
             { symbol: 'CL=F', name: 'Crude Oil', tag: 'WTI' },
-            { symbol: 'SI=F', name: 'Silver', tag: 'XAG' },
+            { symbol: 'SI=F', name: 'Silver (XAG/USD)', tag: 'XAG' },
+            { symbol: 'NG=F', name: 'Natural Gas', tag: 'GAS' },
+            { symbol: 'HG=F', name: 'Copper', tag: 'CU' },
+            { symbol: 'PL=F', name: 'Platinum', tag: 'XPT' },
         ],
     },
 ] as const;
