@@ -1,7 +1,15 @@
 'use server';
 
+import { headers } from 'next/headers';
+import { revalidatePath } from 'next/cache';
 import { connectToDatabase } from '@/database/mongoose';
 import { Watchlist } from '@/database/models/watchlist.model';
+import { auth } from '@/lib/better-auth/auth';
+
+async function getCurrentUserId(): Promise<string | null> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  return session?.user?.id ?? null;
+}
 
 export async function getWatchlistSymbolsByEmail(email: string): Promise<string[]> {
   if (!email) return [];
@@ -24,5 +32,71 @@ export async function getWatchlistSymbolsByEmail(email: string): Promise<string[
   } catch (err) {
     console.error('getWatchlistSymbolsByEmail error:', err);
     return [];
+  }
+}
+
+export async function getUserWatchlist(): Promise<{ symbol: string; company: string; addedAt: Date }[]> {
+  try {
+    const userId = await getCurrentUserId();
+    if (!userId) return [];
+
+    await connectToDatabase();
+    const items = await Watchlist.find({ userId }).sort({ addedAt: -1 }).lean();
+
+    return items.map((i) => ({ symbol: String(i.symbol), company: String(i.company), addedAt: i.addedAt }));
+  } catch (err) {
+    console.error('getUserWatchlist error:', err);
+    return [];
+  }
+}
+
+export async function isSymbolInWatchlist(symbol: string): Promise<boolean> {
+  try {
+    const userId = await getCurrentUserId();
+    if (!userId || !symbol) return false;
+
+    await connectToDatabase();
+    return !!(await Watchlist.exists({ userId, symbol: symbol.toUpperCase() }));
+  } catch (err) {
+    console.error('isSymbolInWatchlist error:', err);
+    return false;
+  }
+}
+
+export async function addToWatchlist(symbol: string, company: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const userId = await getCurrentUserId();
+    if (!userId) return { success: false, error: 'Please sign in first' };
+
+    await connectToDatabase();
+    const upperSymbol = symbol.trim().toUpperCase();
+
+    await Watchlist.updateOne(
+      { userId, symbol: upperSymbol },
+      { $setOnInsert: { company: company.trim() || upperSymbol, addedAt: new Date() } },
+      { upsert: true }
+    );
+
+    revalidatePath('/watchlist');
+    return { success: true };
+  } catch (err) {
+    console.error('addToWatchlist error:', err);
+    return { success: false, error: 'Failed to add to watchlist' };
+  }
+}
+
+export async function removeFromWatchlist(symbol: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const userId = await getCurrentUserId();
+    if (!userId) return { success: false, error: 'Please sign in first' };
+
+    await connectToDatabase();
+    await Watchlist.deleteOne({ userId, symbol: symbol.trim().toUpperCase() });
+
+    revalidatePath('/watchlist');
+    return { success: true };
+  } catch (err) {
+    console.error('removeFromWatchlist error:', err);
+    return { success: false, error: 'Failed to remove from watchlist' };
   }
 }
