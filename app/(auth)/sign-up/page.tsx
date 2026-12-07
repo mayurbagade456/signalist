@@ -34,7 +34,12 @@ const SignUp = () => {
     const onSubmit = async (data: SignUpFormData) => {
         try {
             const result = await signUpWithEmail(data);
-            if(result.success) router.push('/');
+            if(result.success) {
+                router.replace('/');
+                router.refresh();
+            } else {
+                toast.error('Sign up failed', { description: 'This email may already be registered, or the details are invalid.' });
+            }
         } catch (e) {
             console.error(e);
             toast.error('Sign up failed', {
@@ -63,7 +68,7 @@ const SignUp = () => {
                     placeholder="contact@jsmastery.com"
                     register={register}
                     error={errors.email}
-                    validation={{ required: 'Email name is required', pattern: /^\w+@\w+\.\w+$/, message: 'Email address is required' }}
+                    validation={{ required: 'Email is required', pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ }}
                 />
 
                 <InputField

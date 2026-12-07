@@ -9,10 +9,15 @@ export const signUpWithEmail = async ({ email, password, fullName, country, inve
         const response = await auth.api.signUpEmail({ body: { email, password, name: fullName } })
 
         if(response) {
-            await inngest.send({
-                name: 'app/user.created',
-                data: { email, name: fullName, country, investmentGoals, riskTolerance, preferredIndustry }
-            })
+            // The welcome email is a background nicety; never fail sign-up because Inngest is unreachable
+            try {
+                await inngest.send({
+                    name: 'app/user.created',
+                    data: { email, name: fullName, country, investmentGoals, riskTolerance, preferredIndustry }
+                })
+            } catch (e) {
+                console.warn('Could not queue welcome email (is the Inngest dev server running?)')
+            }
         }
 
         return { success: true, data: response }
