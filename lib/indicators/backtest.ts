@@ -22,7 +22,7 @@ export type BtPlan = {
     costBps: number; // cost per side, in basis points of price
 };
 
-export type BtExit = 'tp' | 'sl' | 'be' | 'trail' | 'gap' | 'time';
+export type BtExit = 'tp' | 'sl' | 'be' | 'trail' | 'gap' | 'time' | 'open';
 
 export type BtTrade = {
     side: Side;
@@ -30,6 +30,8 @@ export type BtTrade = {
     openIndex: number;
     closeIndex: number;
     entry: number;
+    stop: number; // initial stop
+    tp: number | null;
     exit: number;
     risk: number;
     grossR: number;
@@ -37,7 +39,8 @@ export type BtTrade = {
     reason: BtExit;
 };
 
-export function runBacktest(candles: Candle[], signals: BtSignal[], plan: BtPlan, atr?: number[]): BtTrade[] {
+// includeOpen = true also returns a trade that is still running at the end of the data (reason 'open').
+export function runBacktest(candles: Candle[], signals: BtSignal[], plan: BtPlan, atr?: number[], includeOpen = false): BtTrade[] {
     const trades: BtTrade[] = [];
     const ordered = [...signals].sort((a, b) => a.index - b.index);
     let lastClose = -1;
@@ -94,7 +97,11 @@ export function runBacktest(candles: Candle[], signals: BtSignal[], plan: BtPlan
             }
         }
 
-        if (!result) continue; // still open at the end of the data
+        if (!result) {
+            if (!includeOpen) continue;
+            const lastIndex = candles.length - 1;
+            result = { exit: candles[lastIndex].c, reason: 'open', index: lastIndex };
+        }
 
         const grossR = (side * (result.exit - entry)) / risk;
         const costR = (2 * (plan.costBps / 10000) * entry) / risk;
@@ -104,6 +111,8 @@ export function runBacktest(candles: Candle[], signals: BtSignal[], plan: BtPlan
             openIndex: start,
             closeIndex: result.index,
             entry,
+            stop: sig.stop,
+            tp,
             exit: result.exit,
             risk,
             grossR,

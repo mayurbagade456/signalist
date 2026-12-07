@@ -38,3 +38,41 @@ V4 with settings chosen on the training period: daily +0.084 R (t 0.7), 4H +0.05
    claim an edge.
 
 Treat the Signal Engine as a rules-based trend and momentum dashboard, not a forecast.
+
+## Round 2: intraday research (1H and 4H)
+
+Reproduce with `npx vite-node scripts/intraday-research.ts` and `... intraday-research.ts robust`.
+
+Candidate rules came from a literature and practitioner review (higher-timeframe agreement, session filters,
+volatility regime, squeeze/Donchian breakouts, RSI(2) pullbacks, event blackouts). Costs here are per side:
+stocks 3 bps, ETFs 2, commodities 3, forex 1, crypto 6. Plans were chosen on the training 60 %; results are the last 40 %.
+
+| Candidate (out of sample) | 4H avg R (t) | 1H avg R (t) |
+| --- | --- | --- |
+| Random entries with the trend (null) | +0.062 (1.0) | -0.018 (-0.5) |
+| V4 trend pullback | +0.056 (0.8) | -0.057 (-1.3) |
+| V4 + daily trend agrees | +0.019 (0.3) | -0.116 (-2.4) |
+| V4 + liquid session | +0.058 (0.8) | -0.047 (-1.0) |
+| Donchian-20 breakout + daily trend | -0.062 (-0.8) | -0.109 (-3.0) |
+| Squeeze breakout + daily trend | -0.138 (-2.0) | -0.075 (-1.4) |
+| RSI(2) pullback + daily trend | -0.113 (-2.5) | -0.089 (-3.5) |
+| **V4 + volatility expanding (ATR rank >= 50 %)** | **+0.173 (2.2)** | -0.055 (-1.1) |
+
+What survived: **V4 when ATR is at or above its 100-candle median, 2R target, on 4H.** It is the rule behind the trade plan.
+
+Robustness of that rule on 4H (not selected on the test period, but found after about 15 variants were tried, so treat
+the t-statistic as optimistic):
+
+- Positive in both halves for every threshold from rank 0.3 to 0.7 and for 1.5R, 2R and trailing exits (test avg R 0.10 to 0.21).
+- Positive in all five time slices of the history (0.11 to 0.27 R).
+- Positive in every asset class (stocks +0.06, forex +0.09, commodities +0.22, crypto +0.29, ETFs +0.40 R); only crypto and
+  ETFs are individually significant.
+- Still +0.12 R (t 2.2) with three times the costs.
+
+What did not work: daily-trend agreement (it made 1H worse), session filters (no change), squeeze and Donchian breakouts,
+RSI(2) pullbacks, and every 1H variant. 1H trading loses to costs in all cases.
+
+Economic-event blackouts cannot be back-tested (no free historical calendar), so they are a risk-control rule only.
+
+Expect roughly +0.1 to +0.2 R per trade, about 43 % winners, with long losing streaks. That is not a high-accuracy system.
+
