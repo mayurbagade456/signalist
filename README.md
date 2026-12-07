@@ -15,7 +15,7 @@
 
 - **Market dashboard** – interactive chart for indices, crypto, forex and commodities, top stocks and live news.
 - **Search** – press <kbd>Ctrl</kbd> + <kbd>K</kbd> to find any stock or ETF.
-- **Stock pages** – live price, native chart, key stats and TradingView technical analysis, profile and financials.
+- **Stock pages** – live price, native chart, key stats, a TradingView advanced chart with the full drawing toolbar (trend lines, Fibonacci, XABCD and other patterns, long/short position tools) and TradingView technical analysis, profile and financials.
 - **Signal Engine & trade plan** - trend bias on 5m, 15m, 1H, 4H, 1D and 1W, plus a plain-language plan that refreshes every minute: when to enter, where the stop-loss and take-profit go, and what to wait for next. High-impact news releases pause new entries.
 - **Watchlist** – star stocks to follow them. The list lives in your browser (`localStorage`), so there are no accounts.
 - **Price alerts** - set a target on any instrument; it is checked every minute while Signalist is open and shows a toast and an optional browser notification (stored in your browser).
