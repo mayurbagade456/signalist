@@ -45,7 +45,7 @@ const SignalChart = ({ payload }: { payload: ChartPayload }) => {
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, width, HEIGHT);
 
-        const { candles, state, trades, supertrend, emaFast, emaTrend, plan, freshSignal, timeframe } = payload;
+        const { candles, trend, trades, emaFast, emaTrend, plan, freshSignal, timeframe } = payload;
         const n = candles.length;
         const plotW = width - PAD.left - PAD.right;
         const plotH = HEIGHT - PAD.top - PAD.bottom;
@@ -65,11 +65,11 @@ const SignalChart = ({ payload }: { payload: ChartPayload }) => {
         max += pad;
         const y = (price: number) => PAD.top + (1 - (price - min) / (max - min)) * plotH;
 
-        // Background tint by bias
+        // Background tint by trend (mixed = no tint)
         let runStart = 0;
         for (let i = 1; i <= n; i++) {
-            if (i === n || state[i] !== state[runStart]) {
-                ctx.fillStyle = state[runStart] === 1 ? 'rgba(15,237,190,0.05)' : 'rgba(255,73,91,0.05)';
+            if (i === n || trend[i] !== trend[runStart]) {
+                ctx.fillStyle = trend[runStart] === 1 ? 'rgba(15,237,190,0.06)' : trend[runStart] === -1 ? 'rgba(255,73,91,0.06)' : 'rgba(0,0,0,0)';
                 ctx.fillRect(PAD.left + runStart * slot, PAD.top, (i - runStart) * slot, plotH);
                 runStart = i;
             }
@@ -121,17 +121,6 @@ const SignalChart = ({ payload }: { payload: ChartPayload }) => {
 
         line(emaTrend as (number | null)[], 'rgba(255,130,67,0.7)', 1.4);
         line(emaFast as (number | null)[], 'rgba(253,212,88,0.85)');
-
-        // Supertrend, coloured by bias
-        for (let i = 1; i < n; i++) {
-            if (!isNum(supertrend[i]) || !isNum(supertrend[i - 1])) continue;
-            ctx.strokeStyle = state[i] === 1 ? 'rgba(15,237,190,0.4)' : 'rgba(255,73,91,0.4)';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(x(i - 1), y(supertrend[i - 1]));
-            ctx.lineTo(x(i), y(supertrend[i]));
-            ctx.stroke();
-        }
 
         // Candles
         const bodyW = Math.max(1, slot * 0.68);
@@ -259,8 +248,8 @@ const SignalChart = ({ payload }: { payload: ChartPayload }) => {
                 <span>H <b className="text-gray-100">{bar.h.toFixed(2)}</b></span>
                 <span>L <b className="text-gray-100">{bar.l.toFixed(2)}</b></span>
                 <span>C <b className="text-gray-100">{bar.c.toFixed(2)}</b></span>
-                <span style={{ color: payload.state[barIndex] === 1 ? UP : DOWN }}>
-                    {payload.state[barIndex] === 1 ? 'Bullish bias' : 'Bearish bias'}
+                <span style={{ color: payload.trend[barIndex] === 1 ? UP : payload.trend[barIndex] === -1 ? DOWN : MUTED }}>
+                    {payload.trend[barIndex] === 1 ? 'Up trend' : payload.trend[barIndex] === -1 ? 'Down trend' : 'Mixed trend'}
                 </span>
                 {isNum(adx) && <span>ADX <b className="text-gray-100">{adx.toFixed(0)}</b></span>}
             </div>
@@ -268,7 +257,7 @@ const SignalChart = ({ payload }: { payload: ChartPayload }) => {
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-500">
                 <span><i className="mr-1 inline-block h-0.5 w-4 align-middle" style={{ background: 'rgba(253,212,88,0.85)' }} />21-EMA (pullback line)</span>
                 <span><i className="mr-1 inline-block h-0.5 w-4 align-middle" style={{ background: 'rgba(255,130,67,0.7)' }} />200-EMA (long trend)</span>
-                <span>Green/red background = bias</span>
+                <span>Green / red background = up / down trend, none = mixed</span>
             </div>
         </div>
     );

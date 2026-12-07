@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Info } from 'lucide-react';
+import { ArrowDown, ArrowUp, Info, Minus } from 'lucide-react';
 import PositionSizer from '@/components/PositionSizer';
 import SignalChart from '@/components/SignalChart';
 import TradePlanCard from '@/components/TradePlanCard';
@@ -72,14 +72,30 @@ const SignalsPanel = ({ symbol }: { symbol: string }) => {
     const selected = summary.data?.signals.find((s) => s.timeframe === timeframe) ?? chart.data?.signal;
     const plan = chart.data && chart.data.timeframe === timeframe ? chart.data.plan : null;
     const conf = summary.data?.confluence;
-    const bullishOverall = conf ? conf.bullish >= conf.bearish : true;
+    const overallTone = conf ? (conf.up > conf.down ? 'up' : conf.down > conf.up ? 'down' : 'flat') : 'flat';
+
+    // Trend on the timeframes above the selected one, so a 1H trade is never read in isolation
+    const order = TIMEFRAMES.map((t) => t.value);
+    const higher = (summary.data?.signals ?? []).filter((s) => order.indexOf(s.timeframe) > order.indexOf(timeframe));
+    const against = plan?.side ? higher.filter((s) => s.trend === (plan.side === 'long' ? -1 : 1)) : [];
+    const context =
+        higher.length > 0
+            ? {
+                  text:
+                      higher.map((s) => `${tfLabel(s.timeframe)} ${s.trend === 1 ? 'up' : s.trend === -1 ? 'down' : 'mixed'}`).join(' · ') +
+                      (against.length > 0
+                          ? `. This ${plan?.side === 'long' ? 'buy' : 'sell'} goes against the ${against.map((s) => tfLabel(s.timeframe)).join(' and ')} trend. Our tests did not show that agreeing with bigger timeframes improves results, but counter-trend trades are harder to hold, so consider a smaller size.`
+                          : '.'),
+                  against: against.length > 0,
+              }
+            : null;
 
     // Position sizer defaults: the live trade levels, or the trigger and stop of the next entry
     const sizer =
         plan && plan.stop !== null
             ? { entry: plan.entry ?? plan.trigger ?? (selected?.lastClose as number), stop: plan.stop, target: plan.target ?? undefined }
             : selected
-              ? { entry: selected.lastClose, stop: selected.lastClose * (selected.bias === 'bullish' ? 0.97 : 1.03), target: undefined }
+              ? { entry: selected.lastClose, stop: selected.lastClose * (selected.trend === -1 ? 1.03 : 0.97), target: undefined }
               : null;
 
     return (
@@ -90,10 +106,10 @@ const SignalsPanel = ({ symbol }: { symbol: string }) => {
                     <p className="mt-1 text-sm text-gray-500">Pick a timeframe: the plan below tells you when to enter, where to put the stop and the target.</p>
                 </div>
                 {conf && (
-                    <div className={cn('rounded-xl border px-4 py-2 text-right', bullishOverall ? 'border-teal-400/30 bg-teal-400/[0.06]' : 'border-red-500/30 bg-red-500/[0.06]')}>
-                        <div className={cn('text-sm font-semibold', bullishOverall ? 'text-up' : 'text-down')}>{conf.label}</div>
+                    <div className={cn('rounded-xl border px-4 py-2 text-right', overallTone === 'up' ? 'border-teal-400/30 bg-teal-400/[0.06]' : overallTone === 'down' ? 'border-red-500/30 bg-red-500/[0.06]' : 'border-white/10 bg-white/[0.04]')}>
+                        <div className={cn('text-sm font-semibold', overallTone === 'up' ? 'text-up' : overallTone === 'down' ? 'text-down' : 'text-gray-100')}>{conf.label}</div>
                         <div className="text-xs text-gray-500">
-                            Trend bias: {conf.bullish} bullish · {conf.bearish} bearish of {conf.total} timeframes
+                            Trend on {conf.total} timeframes: {conf.up} up · {conf.down} down · {conf.mixed} mixed
                         </div>
                     </div>
                 )}
@@ -103,7 +119,7 @@ const SignalsPanel = ({ symbol }: { symbol: string }) => {
                 {TIMEFRAMES.map((tf) => {
                     const s = summary.data?.signals.find((x) => x.timeframe === tf.value);
                     const b = s ? badge(s) : null;
-                    const bull = s?.bias === 'bullish';
+                    const trendText = s ? (s.trend === 1 ? 'Up trend' : s.trend === -1 ? 'Down trend' : 'Mixed trend') : '';
                     return (
                         <button
                             key={tf.value}
@@ -116,9 +132,9 @@ const SignalsPanel = ({ symbol }: { symbol: string }) => {
                             </div>
                             {s ? (
                                 <>
-                                    <div className={cn('mt-2 flex items-center gap-1 text-sm font-semibold', bull ? 'text-up' : 'text-down')}>
-                                        {bull ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
-                                        {bull ? 'Up trend' : 'Down trend'}
+                                    <div className={cn('mt-2 flex items-center gap-1 text-sm font-semibold', s.trend === 1 ? 'text-up' : s.trend === -1 ? 'text-down' : 'text-gray-400')}>
+                                        {s.trend === 1 ? <ArrowUp className="h-4 w-4" /> : s.trend === -1 ? <ArrowDown className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
+                                        {trendText}
                                     </div>
                                     <div className="mt-0.5 text-[11px] text-gray-500">
                                         {s.trending ? 'Trending' : 'Ranging'}
@@ -133,7 +149,7 @@ const SignalsPanel = ({ symbol }: { symbol: string }) => {
                 })}
             </div>
 
-            {plan ? <TradePlanCard plan={plan} updatedAt={chart.updatedAt} tfLabel={tfLabel(timeframe)} /> : !chart.error && <div className="h-64 animate-pulse rounded-2xl bg-white/[0.04]" />}
+            {plan ? <TradePlanCard plan={plan} updatedAt={chart.updatedAt} tfLabel={tfLabel(timeframe)} stats={selected?.stats} context={context} /> : !chart.error && <div className="h-64 animate-pulse rounded-2xl bg-white/[0.04]" />}
 
             <div className="min-h-[440px]">
                 {chart.data && chart.data.timeframe === timeframe ? (

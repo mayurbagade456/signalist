@@ -1,7 +1,7 @@
 'use client';
 
 import { AlertTriangle, CheckCircle2, Circle, Clock, ShieldCheck, XCircle } from 'lucide-react';
-import type { TradePlan } from '@/lib/indicators/plan-types';
+import type { PlanStats, TradePlan } from '@/lib/indicators/plan-types';
 import { cn } from '@/lib/utils';
 
 const fmt = (p: number) => p.toLocaleString('en-US', { maximumFractionDigits: p >= 100 ? 2 : p >= 10 ? 3 : 5 });
@@ -29,24 +29,22 @@ const Step = ({ text }: { text: string }) => {
 const Level = ({ label, value, color }: { label: string; value: number | null; color: 'up' | 'down' | 'white' | 'yellow' }) => (
     <div className="rounded-xl bg-white/[0.04] px-4 py-3">
         <div className="text-xs text-gray-500">{label}</div>
-        <div
-            className={cn(
-                'mt-1 text-lg font-semibold',
-                color === 'up' && 'text-up',
-                color === 'down' && 'text-down',
-                color === 'yellow' && 'text-yellow-500',
-                color === 'white' && 'text-gray-100'
-            )}
-        >
+        <div className={cn('mt-1 text-lg font-semibold', color === 'up' && 'text-up', color === 'down' && 'text-down', color === 'yellow' && 'text-yellow-500', color === 'white' && 'text-gray-100')}>
             {value === null ? '—' : fmt(value)}
         </div>
     </div>
 );
 
-const TradePlanCard = ({ plan, updatedAt, tfLabel }: { plan: TradePlan; updatedAt: number; tfLabel: string }) => {
+// What happened to this instrument's earlier signals on this timeframe: the honest answer to "will it reach the target?"
+const replayLine = (s: PlanStats) => {
+    if (s.trades === 0) return 'No earlier trades from these rules on this timeframe, so there is nothing to compare with.';
+    const done = s.targetHits + s.stopHits + s.timeouts;
+    return `On this chart, ${s.targetHits} of ${done} earlier trades reached the target, ${s.stopHits} hit the stop and ${s.timeouts} timed out (${s.avgR === null ? '—' : `${s.avgR >= 0 ? '+' : ''}${s.avgR.toFixed(2)}R`} average, after costs).`;
+};
+
+const TradePlanCard = ({ plan, updatedAt, tfLabel, stats, context }: { plan: TradePlan; updatedAt: number; tfLabel: string; stats: PlanStats | undefined; context: { text: string; against: boolean } | null }) => {
     const t = tone(plan);
     const waiting = plan.status.startsWith('wait');
-    const active = plan.status.startsWith('enter') || plan.status.startsWith('open');
     const v = plan.validation;
 
     return (
@@ -89,10 +87,8 @@ const TradePlanCard = ({ plan, updatedAt, tfLabel }: { plan: TradePlan; updatedA
 
             <ol className="mt-5 space-y-2.5">
                 {plan.steps.map((s, i) => (
-                    <li key={i} className="flex gap-3 text-sm leading-relaxed text-gray-400">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-semibold text-gray-100">
-                            {i + 1}
-                        </span>
+                    <li key={i} className={cn('flex gap-3 text-sm leading-relaxed text-gray-400', s.startsWith('CAUTION') && 'rounded-lg bg-yellow-500/[0.07] p-2 text-yellow-500')}>
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-semibold text-gray-100">{i + 1}</span>
                         <span>
                             <Step text={s} />
                         </span>
@@ -100,11 +96,26 @@ const TradePlanCard = ({ plan, updatedAt, tfLabel }: { plan: TradePlan; updatedA
                 ))}
             </ol>
 
+            {(stats || context) && (
+                <div className="mt-4 space-y-2">
+                    {stats && !waiting && plan.status !== 'no-trade' && (
+                        <p className="rounded-xl bg-white/[0.04] p-3 text-xs leading-relaxed text-gray-400">
+                            <b className="text-gray-100">Will it reach the target? </b>
+                            {replayLine(stats)} A target is a statistical edge, not a promise: in sideways markets many trades end at the stop or the time stop.
+                        </p>
+                    )}
+                    {context && (
+                        <p className={cn('rounded-xl p-3 text-xs leading-relaxed', context.against ? 'bg-yellow-500/[0.07] text-yellow-500' : 'bg-white/[0.04] text-gray-400')}>
+                            <b className={context.against ? 'text-yellow-500' : 'text-gray-100'}>Bigger picture: </b>
+                            {context.text}
+                        </p>
+                    )}
+                </div>
+            )}
+
             {plan.checks.length > 0 && (
                 <div className="mt-5">
-                    <div className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">
-                        {active ? 'Why the engine took it' : 'Checklist for the next entry'}
-                    </div>
+                    <div className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">{plan.checksTitle}</div>
                     <ul className="grid gap-2 md:grid-cols-2">
                         {plan.checks.map((c) => (
                             <li key={c.label} className="flex gap-2 text-xs text-gray-500">
@@ -129,14 +140,7 @@ const TradePlanCard = ({ plan, updatedAt, tfLabel }: { plan: TradePlan; updatedA
                 </ul>
             )}
 
-            <div
-                className={cn(
-                    'mt-5 flex gap-2 rounded-xl p-3 text-xs leading-relaxed',
-                    v.level === 'tested' && 'bg-teal-400/[0.07] text-gray-400',
-                    v.level === 'none' && 'bg-red-500/[0.08] text-gray-400',
-                    v.level === 'untested' && 'bg-white/[0.04] text-gray-500'
-                )}
-            >
+            <div className={cn('mt-5 flex gap-2 rounded-xl p-3 text-xs leading-relaxed', v.level === 'tested' && 'bg-teal-400/[0.07] text-gray-400', v.level === 'none' && 'bg-red-500/[0.08] text-gray-400', v.level === 'untested' && 'bg-white/[0.04] text-gray-500')}>
                 <ShieldCheck className={cn('mt-0.5 h-4 w-4 shrink-0', v.level === 'tested' ? 'text-teal-400' : v.level === 'none' ? 'text-red-500' : 'text-gray-500')} />
                 <p>
                     <b className="text-gray-100">{v.level === 'tested' ? 'Tested timeframe. ' : v.level === 'none' ? 'No edge found here. ' : 'Untested timeframe. '}</b>

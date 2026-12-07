@@ -1,12 +1,12 @@
-import type { Candle, Side } from './types';
+import type { Candle } from './types';
 import type { Timeframe } from './timeframes';
-import type { ChartTrade, PlanStats, PlanStatus, TradePlan } from './plan-types';
+import type { ChartTrade, PlanStats, PlanStatus, TradePlan, Trend } from './plan-types';
 
 export type TimeframeSignal = {
     timeframe: Timeframe;
-    bias: 'bullish' | 'bearish'; // SuperTrend + ADX direction
+    trend: Trend; // the plan engine's trend: 1 up, -1 down, 0 mixed
     adx: number | null;
-    trending: boolean; // ADX at or above the threshold
+    trending: boolean; // ADX at or above the entry threshold
     lastClose: number;
     asOf: number; // time of the latest candle
     bars: number;
@@ -15,8 +15,9 @@ export type TimeframeSignal = {
 };
 
 export type Confluence = {
-    bullish: number;
-    bearish: number;
+    up: number;
+    down: number;
+    mixed: number;
     total: number;
     label: string;
 };
@@ -26,13 +27,12 @@ export type ChartPayload = {
     symbol: string;
     timeframe: Timeframe;
     candles: Candle[]; // the last one may still be forming
-    state: Side[];
+    trend: Trend[];
     adx: number[];
-    supertrend: number[];
     emaFast: number[]; // 21-EMA (closed candles only)
     emaTrend: number[]; // 200-EMA (closed candles only)
     trades: ChartTrade[];
-    freshSignal: { index: number; side: Side } | null;
+    freshSignal: { index: number; side: 1 | -1 } | null;
     plan: TradePlan;
     signal: TimeframeSignal;
 };
