@@ -12,6 +12,9 @@ export type PlanValidation = {
     text: string;
 };
 
+// 1 = up trend, -1 = down trend, 0 = mixed. The same definition drives the cards, the chart and the entries.
+export type Trend = 1 | -1 | 0;
+
 export type TradePlan = {
     timeframe: Timeframe;
     status: PlanStatus;
@@ -25,8 +28,11 @@ export type TradePlan = {
     signalBarsAgo: number | null;
     barsLeft: number | null; // candles left before the time stop (open trades)
     unrealizedR: number | null;
+    // A recent high (long) or low (short) sitting between the entry and the target
+    obstacle: { price: number; rMultiple: number } | null;
     steps: string[];
     checks: PlanCheck[];
+    checksTitle: string;
     events: EventRiskInfo[];
     eventBlackout: boolean;
     validation: PlanValidation;
@@ -49,4 +55,7 @@ export type PlanStats = {
     winRate: number | null;
     avgR: number | null;
     totalR: number;
+    targetHits: number;
+    stopHits: number;
+    timeouts: number;
 };
