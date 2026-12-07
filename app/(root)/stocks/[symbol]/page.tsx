@@ -1,6 +1,7 @@
 import TradingViewWidget from "@/components/TradingViewWidget";
 import WatchlistButton from "@/components/WatchlistButton";
 import MarketChart from "@/components/MarketChart";
+import SignalsPanel from "@/components/SignalsPanel";
 import { SymbolBadge } from "@/components/WatchlistCards";
 import {
   CANDLE_CHART_WIDGET_CONFIG,
@@ -70,6 +71,8 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
           </div>
         </div>
       </header>
+
+      <SignalsPanel symbol={symbol.toUpperCase()} />
 
       <section className="grid grid-cols-1 gap-8 xl:grid-cols-3">
         <div className="flex flex-col gap-8 xl:col-span-2">
