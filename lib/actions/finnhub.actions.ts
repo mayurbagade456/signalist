@@ -28,7 +28,13 @@ export async function getNews(symbols?: string[]): Promise<MarketNewsArticle[]> 
     const range = getDateRange(5);
     const token = process.env.FINNHUB_API_KEY ?? NEXT_PUBLIC_FINNHUB_API_KEY;
     if (!token) {
-      return (await getYahooNews(symbols?.[0] ? symbols.join(' ') : 'stock market')).slice(0, 6);
+      if (symbols?.length) {
+        const perSymbol = await Promise.all(symbols.slice(0, 3).map((s) => getYahooNews(s, 6)));
+        const unique = new Map(perSymbol.flat().map((a) => [a.url, a]));
+        const merged = [...unique.values()].sort((a, b) => b.datetime - a.datetime);
+        if (merged.length > 0) return merged.slice(0, 6);
+      }
+      return (await getYahooNews('stock market')).slice(0, 6);
     }
     const cleanSymbols = (symbols || [])
       .map((s) => s?.trim().toUpperCase())

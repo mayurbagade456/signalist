@@ -376,6 +376,30 @@
   .alert-delete-btn {
     @apply text-gray-400 rounded-full hover:bg-red-600/15 bg-transparent cursor-pointer transition-colors;
   }
+  .surface {
+    @apply rounded-xl border border-gray-600 bg-gray-800;
+  }
+  .section-title {
+    @apply text-xl md:text-2xl font-semibold text-gray-100;
+  }
+  .text-up {
+    @apply text-teal-400;
+  }
+  .text-down {
+    @apply text-red-500;
+  }
+  .data-table {
+    @apply w-full text-sm;
+  }
+  .data-table th {
+    @apply px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500 bg-gray-700/60;
+  }
+  .data-table td {
+    @apply px-4 py-3.5 border-t border-gray-600/60;
+  }
+  .data-table tbody tr {
+    @apply transition-colors hover:bg-white/[0.03];
+  }
 }
 
 /* Market News Component Styles */
