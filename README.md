@@ -115,6 +115,7 @@ npx vite-node scripts/validate-indicators.ts      # compare indicators on 66 ins
 npx vite-node scripts/compare-indicators.ts     # V2 vs V3 head-to-head on 12 symbols
 npx vite-node scripts/intraday-research.ts        # candidate 1H/4H rules
 npx vite-node scripts/intraday-research.ts robust # stability of the chosen 4H rule
+npx vite-node scripts/support-resistance-research.ts # does support/resistance help? (commodities)
 ```
 
 `lib/indicators` also keeps the earlier research indicators for comparison: a TypeScript port of *Dominance Mapper V2* (`dominance-mapper.ts`) and *Institutional Dominance & Flow Engine V3* (`flow-engine.ts`). In the Pine source of V2, `ta.supertrend` returns `-1` for an uptrend while the script treats `stDirF > 0` as bullish; the port uses the intended meaning. V3's simulator opens a trade and manages it on the same candle, so every long is stopped out at its own low; the port reproduces this and offers a fixed mode. Neither is used by the site's trade plan.
