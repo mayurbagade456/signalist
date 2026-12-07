@@ -44,3 +44,6 @@ next-env.d.ts
 
 # backtest data cache
 scripts/.cache
+
+# IDE
+.idea

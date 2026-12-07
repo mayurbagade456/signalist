@@ -112,6 +112,7 @@ Spot gold and silver are not on Yahoo, so `XAUUSD` and `XAGUSD` map to the front
 ```bash
 npm test
 npx vite-node scripts/validate-indicators.ts      # compare indicators on 66 instruments (train/test split)
+npx vite-node scripts/compare-indicators.ts     # V2 vs V3 head-to-head on 12 symbols
 npx vite-node scripts/intraday-research.ts        # candidate 1H/4H rules
 npx vite-node scripts/intraday-research.ts robust # stability of the chosen 4H rule
 ```
