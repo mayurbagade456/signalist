@@ -12,7 +12,7 @@ const Header = async () => {
                 <Link href="/" className="flex items-center">
                     <Image src="/assets/icons/logo.svg" alt="Signalist logo" width={140} height={32} priority style={{ width: 'auto', height: '2rem' }} className="cursor-pointer" />
                 </Link>
-                <nav>
+                <nav className="scrollbar-hide ml-3 min-w-0 overflow-x-auto">
                     <NavItems initialStocks={initialStocks} />
                 </nav>
             </div>

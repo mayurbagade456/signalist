@@ -1,6 +1,7 @@
 import TradingViewWidget from "@/components/TradingViewWidget";
 import WatchlistButton from "@/components/WatchlistButton";
 import MarketChart from "@/components/MarketChart";
+import PriceAlertCard from "@/components/PriceAlertCard";
 import SignalsPanel from "@/components/SignalsPanel";
 import { SymbolBadge } from "@/components/WatchlistCards";
 import {
@@ -100,6 +101,8 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
               </div>
             </div>
           )}
+
+          <PriceAlertCard symbol={symbol.toUpperCase()} name={quote?.name ?? symbol.toUpperCase()} price={quote?.price} />
 
           <TradingViewWidget
             title="TradingView technical analysis"
