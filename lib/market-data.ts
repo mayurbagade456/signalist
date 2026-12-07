@@ -156,7 +156,7 @@ export async function getYahooNews(query?: string, count = 12): Promise<MarketNe
     if (query) return fetchNews(query, count);
 
     // General market news: merge a few topical queries so the newest stories surface first
-    const batches = await Promise.all(['Wall Street stocks', 'S&P 500 Nasdaq', 'Federal Reserve markets'].map((q) => fetchNews(q, 10)));
+    const batches = await Promise.all(['^GSPC', '^DJI', '^IXIC'].map((q) => fetchNews(q, 10)));
     const unique = new Map(batches.flat().map((a) => [a.url, a]));
     return [...unique.values()].sort((a, b) => b.datetime - a.datetime).slice(0, count);
 }
