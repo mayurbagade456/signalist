@@ -11,17 +11,8 @@ import {
   COMPANY_FINANCIALS_WIDGET_CONFIG,
 } from "@/lib/constants";
 import { getQuote } from "@/lib/market-data";
-import { cn, formatPrice } from "@/lib/utils";
-
-// TradingView widgets need an exchange prefix for most listings (e.g. NASDAQ:MSFT)
-const toTradingViewSymbol = (symbol: string, exchange?: string) => {
-  const upper = symbol.toUpperCase();
-  if (upper.includes(":") || !exchange) return upper;
-  if (/nasdaq/i.test(exchange)) return `NASDAQ:${upper}`;
-  if (/^nyse arca|nysearca/i.test(exchange)) return `AMEX:${upper}`;
-  if (/nyse/i.test(exchange)) return `NYSE:${upper}`;
-  return upper;
-};
+import { hasCompanyData, toTradingViewSymbol } from "@/lib/instruments";
+import { cn, formatMarketValue } from "@/lib/utils";
 
 const compact = (value?: number) =>
   value ? new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value) : "—";
@@ -58,7 +49,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
         <div className="flex items-center gap-6">
           {quote && (
             <div className="md:text-right">
-              <div className="text-3xl font-semibold tracking-tight text-gray-100">{formatPrice(quote.price)}</div>
+              <div className="text-3xl font-semibold tracking-tight text-gray-100">{formatMarketValue(symbol, quote.price)}</div>
               <div className={cn("text-sm font-medium", up ? "text-up" : "text-down")}>
                 {up ? "+" : ""}
                 {quote.change.toFixed(2)} ({up ? "+" : ""}
@@ -102,10 +93,10 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
             <div className="surface p-5">
               <h2 className="mb-4 text-lg font-semibold text-gray-100">Key stats</h2>
               <div className="grid grid-cols-2 gap-3">
-                <Stat label="Previous close" value={formatPrice(quote.previousClose)} />
+                <Stat label="Previous close" value={formatMarketValue(symbol, quote.previousClose)} />
                 <Stat label="Volume" value={compact(quote.volume)} />
-                <Stat label="Day low" value={quote.dayLow ? formatPrice(quote.dayLow) : "—"} />
-                <Stat label="Day high" value={quote.dayHigh ? formatPrice(quote.dayHigh) : "—"} />
+                <Stat label="Day low" value={quote.dayLow ? formatMarketValue(symbol, quote.dayLow) : "—"} />
+                <Stat label="Day high" value={quote.dayHigh ? formatMarketValue(symbol, quote.dayHigh) : "—"} />
               </div>
             </div>
           )}
@@ -117,6 +108,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
             height={400}
           />
 
+          {hasCompanyData(symbol) && (<>
           <TradingViewWidget
             title="Company profile"
             scriptUrl={`${scriptUrl}company-profile.js`}
@@ -130,6 +122,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
             config={COMPANY_FINANCIALS_WIDGET_CONFIG(tvSymbol)}
             height={464}
           />
+          </>)}
         </div>
       </section>
     </div>
