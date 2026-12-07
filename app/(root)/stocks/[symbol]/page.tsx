@@ -102,7 +102,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
           )}
 
           <TradingViewWidget
-            title="Technical analysis"
+            title="TradingView technical analysis"
             scriptUrl={`${scriptUrl}technical-analysis.js`}
             config={TECHNICAL_ANALYSIS_WIDGET_CONFIG(tvSymbol)}
             height={400}

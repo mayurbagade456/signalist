@@ -193,7 +193,7 @@ const SignalsPanel = ({ symbol }: { symbol: string }) => {
                     Signals come from fixed rules (SuperTrend + ADX bias, EMA-50 pullback labels, dominance candles with
                     entry/stop/target), not a forecast. 1R is the distance from entry to the initial stop; backtests use
                     the loaded history with idealised fills and ignore fees and slippage. Educational use only, not
-                    financial advice.
+                    financial advice. The TradingView technical-analysis gauge further down uses a different method (a vote of about 26 indicators) and has its own timeframe selector, so it can disagree with this panel and with other timeframes.
                 </p>
             </div>
         </section>
