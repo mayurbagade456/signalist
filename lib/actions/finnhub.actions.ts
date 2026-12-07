@@ -3,6 +3,7 @@
 import { getDateRange, validateArticle, formatArticle } from '@/lib/utils';
 import { POPULAR_STOCK_SYMBOLS } from '@/lib/constants';
 import { cache } from 'react';
+import { getQuotes, getYahooNews, searchYahooSymbols } from '@/lib/market-data';
 
 const FINNHUB_BASE_URL = 'https://finnhub.io/api/v1';
 const NEXT_PUBLIC_FINNHUB_API_KEY = process.env.NEXT_PUBLIC_FINNHUB_API_KEY ?? '';
@@ -27,7 +28,7 @@ export async function getNews(symbols?: string[]): Promise<MarketNewsArticle[]> 
     const range = getDateRange(5);
     const token = process.env.FINNHUB_API_KEY ?? NEXT_PUBLIC_FINNHUB_API_KEY;
     if (!token) {
-      throw new Error('FINNHUB API key is not configured');
+      return (await getYahooNews(symbols?.[0] ? symbols.join(' ') : 'stock market')).slice(0, 6);
     }
     const cleanSymbols = (symbols || [])
       .map((s) => s?.trim().toUpperCase())
@@ -101,13 +102,17 @@ export async function getNews(symbols?: string[]): Promise<MarketNewsArticle[]> 
 export const searchStocks = cache(async (query?: string): Promise<StockWithWatchlistStatus[]> => {
   try {
     const token = process.env.FINNHUB_API_KEY ?? NEXT_PUBLIC_FINNHUB_API_KEY;
-    if (!token) {
-      // If no token, log and return empty to avoid throwing per requirements
-      console.error('Error in stock search:', new Error('FINNHUB API key is not configured'));
-      return [];
-    }
-
     const trimmed = typeof query === 'string' ? query.trim() : '';
+
+    if (!token) {
+      // No Finnhub key: fall back to key-less Yahoo Finance data
+      if (trimmed) {
+        const found = await searchYahooSymbols(trimmed);
+        return found.map((s) => ({ ...s, isInWatchlist: false }));
+      }
+      const popular = await getQuotes(POPULAR_STOCK_SYMBOLS.slice(0, 10));
+      return popular.map((q) => ({ symbol: q.symbol, name: q.name, exchange: q.exchange || 'US', type: 'Stock', isInWatchlist: false }));
+    }
 
     let results: FinnhubSearchResult[] = [];
 
